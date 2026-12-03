@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Астананың құпия ғимараттары — 3-сынып Әдебиеттік оқу</title>
+  <style>
+    :root {
+      --sky-top: #1d8bf8;
+      --sky-mid: #53b8ff;
+      --sky-bot: #c3edff;
+      --gold-light: #fff3a1;
+      --gold-main: #ffc400;
+      --gold-dark: #c78600;
+      --navy-top: #1a2d6b;
+      --navy-bot: #0d183d;
+      --green-light: #3ce67c;
+      --green-main: #18b855;
+      --green-dark: #0e7d36;
+      --red-soft: #ff6b6b;
+      --red-dark: #c93b3b;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --font-main: 'Segoe UI', 'Nunito', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-main);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
+      color: #132247;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Конфетти канвасы */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 250;
+    }
+
+    /* Артқы панорама және декорация */
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .sun-wrap {
+      position: absolute;
+      top: 5%;
+      right: 7%;
+      width: 160px;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sun-core {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffde8 15%, #ffdf4d 65%, #ff9900 100%);
+      box-shadow: 0 0 65px 25px rgba(255, 223, 77, 0.72),
+                  0 0 130px 55px rgba(255, 195, 45, 0.4);
+      animation: pulseSun 4s ease-in-out infinite alternate;
+    }
+
+    .sun-rays {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 244, 163, 0.24) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      animation: rotateRays 28s linear infinite;
+    }
+
+    @keyframes pulseSun {
+      0% { transform: scale(0.96); }
+      100% { transform: scale(1.06); }
+    }
+
+    @keyframes rotateRays {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .cloud {
+      position: absolute;
+      opacity: 0.88;
+      filter: drop-shadow(0 10px 14px rgba(13, 66, 130, 0.14));
+      animation: floatCloud linear infinite;
+    }
+
+    .cloud-1 { top: 11%; left: -180px; width: 170px; animation-duration: 54s; }
+    .cloud-2 { top: 18%; left: -220px; width: 130px; animation-duration: 42s; animation-delay: -18s; }
+    .cloud-3 { top: 8%; left: -200px; width: 200px; animation-duration: 66s; animation-delay: -32s; }
+    .cloud-4 { top: 24%; left: -160px; width: 145px; animation-duration: 48s; animation-delay: -9s; }
+
+    @keyframes floatCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 420px)); }
+    }
+
+    .panorama-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 56%;
+      object-fit: cover;
+    }
+
+    /* ЖОҒАРҒЫ БАСҚАРУ ПАНЕЛІ (HUD) */
+    .top-hud {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 20px;
+      background: linear-gradient(180deg, rgba(16, 36, 94, 0.88) 0%, rgba(16, 36, 94, 0.72) 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 3px solid rgba(255, 206, 56, 0.65);
+      box-shadow: 0 10px 28px rgba(8, 22, 64, 0.35);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-emblem {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #ffe270, #ff9d00);
+      box-shadow: 0 4px 0 #b26b00, 0 6px 14px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid #fff5b8;
+    }
+
+    .brand-titles h1 {
+      font-size: clamp(1.05rem, 2vw, 1.55rem);
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      line-height: 1.15;
+    }
+
+    .brand-titles p {
+      font-size: clamp(0.75rem, 1.1vw, 0.92rem);
+      color: #ffd966;
+      font-weight: 700;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #1e3c8c 0%, #142864 100%);
+      border: 2px solid rgba(255, 215, 70, 0.7);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.18), 0 4px 0 #0a1538;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: clamp(0.92rem, 1.4vw, 1.15rem);
+    }
+
+    .progress-pill {
+      min-width: 175px;
+    }
+
+    .progress-bar-wrap {
+      width: 74px;
+      height: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffd000, #39e676);
+      border-radius: 10px;
+      transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .timer-pill {
+      transition: all 0.25s ease;
+    }
+
+    .timer-pill.off {
+      opacity: 0.72;
+      border-color: rgba(160, 195, 255, 0.45);
+    }
+
+    .timer-pill.warning {
+      background: linear-gradient(180deg, #b82525 0%, #7c1414 100%);
+      border-color: #ff9c9c;
+      animation: pulseWarn 0.9s infinite alternate;
+    }
+
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    .timer-toggle-btn {
+      cursor: pointer;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      background: linear-gradient(180deg, #ffe270, #f5a600);
+      color: #211500;
+      box-shadow: 0 3px 0 #9e6300;
+      transition: transform 0.12s;
+    }
+
+    .timer-toggle-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #9e6300;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-3d {
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 15px;
+      min-height: 48px;
+      border-radius: 15px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: clamp(0.84rem, 1.15vw, 1rem);
+      color: #ffffff;
+      background: linear-gradient(180deg, #3274f6 0%, #1c50c4 100%);
+      border: 2px solid #82b1ff;
+      box-shadow: 0 5px 0 #0f2c73, 0 7px 14px rgba(0, 0, 0, 0.28);
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-3d:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #0f2c73, 0 3px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-3d.gold {
+      background: linear-gradient(180deg, #ffdf5d 0%, #f59f00 100%);
+      border-color: #fff3b0;
+      color: #2b1800;
+      box-shadow: 0 5px 0 #a36100, 0 7px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn-3d.gold:active {
+      box-shadow: 0 1px 0 #a36100;
+    }
+
+    .btn-3d.green {
+      background: linear-gradient(180deg, #39e079 0%, #14a84b 100%);
+      border-color: #a3f7c2;
+      color: #ffffff;
+      box-shadow: 0 5px 0 #0b692d, 0 7px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn-3d.green:active {
+      box-shadow: 0 1px 0 #0b692d;
+    }
+
+    .btn-3d.purple {
+      background: linear-gradient(180deg, #9d5cff 0%, #6b2bd9 100%);
+      border-color: #d1b3ff;
+      color: #ffffff;
+      box-shadow: 0 5px 0 #421491, 0 7px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn-3d.purple:active {
+      box-shadow: 0 1px 0 #421491;
+    }
+
+    /* ОРТАЛЫҚ ОЙЫН АЛАҢЫ (6 ҒИМАРАТ) */
+    .city-stage {
+      position: relative;
+      z-index: 15;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 24px 18px;
+      max-width: 1540px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .instruction-banner {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #ffd03b;
+      box-shadow: 0 8px 22px rgba(11, 41, 97, 0.22), 0 4px 0 #d99b00;
+      padding: 8px 24px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.9rem, 1.35vw, 1.15rem);
+      color: #132c6b;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .buildings-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: clamp(10px, 1.6vw, 22px);
+      align-items: end;
+      padding: 25px 4px 8px;
+    }
+
+    /* Жеке ғимарат карточкасы / тұғыры */
+    .building-slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+      padding: 12px 8px 14px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.68) 100%);
+      border: 3px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 14px 28px rgba(10, 42, 92, 0.25),
+                  inset 0 2px 6px rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(5px);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.28s ease,
+                  background 0.28s ease;
+      min-height: 290px;
+    }
+
+    .building-slot:hover {
+      transform: translateY(-10px) scale(1.025);
+      border-color: #ffe066;
+      box-shadow: 0 22px 36px rgba(10, 42, 92, 0.34),
+                  0 0 25px rgba(255, 217, 68, 0.65);
+    }
+
+    .building-slot:active {
+      transform: translateY(-2px) scale(0.99);
+    }
+
+    /* Ашылған (дұрыс жауап берілген) ғимарат */
+    .building-slot.solved {
+      background: linear-gradient(180deg, rgba(255, 248, 198, 0.52) 0%, rgba(255, 233, 125, 0.88) 100%);
+      border-color: #ffbf00;
+      box-shadow: 0 16px 34px rgba(184, 118, 0, 0.38),
+                  0 0 36px rgba(255, 208, 0, 0.85),
+                  inset 0 0 18px rgba(255, 255, 255, 0.9);
+    }
+
+    .building-aura {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      top: 24%;
+      background: radial-gradient(circle, rgba(255, 230, 94, 0.9) 0%, rgba(255, 196, 0, 0.35) 55%, transparent 75%);
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .building-slot.solved .building-aura {
+      opacity: 1;
+      transform: scale(1.25);
+      animation: auraPulse 2.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes auraPulse {
+      from { transform: scale(1.1); opacity: 0.8; }
+      to { transform: scale(1.32); opacity: 1; }
+    }
+
+    /* Ғимарат үстіндегі жарқыраған сұрақ белгісі немесе алтын жұлдыз */
+    .floating-marker {
+      position: relative;
+      z-index: 5;
+      margin-bottom: 8px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #2a1600;
+      background: radial-gradient(circle at 32% 30%, #fff9c4 0%, #ffd52e 55%, #f09000 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 0 #b36200,
+                  0 0 24px 6px rgba(255, 213, 46, 0.85);
+      animation: floatMarker 2.1s ease-in-out infinite;
+    }
+
+    .building-slot.solved .floating-marker {
+      background: radial-gradient(circle at 32% 30%, #ffffff 0%, #ffe65c 48%, #ff9900 100%);
+      box-shadow: 0 6px 0 #a85800,
+                  0 0 32px 10px rgba(255, 208, 0, 0.95);
+      animation: starSpinBounce 2.5s ease-in-out infinite;
+    }
+
+    @keyframes floatMarker {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-9px) scale(1.07); }
+    }
+
+    @keyframes starSpinBounce {
+      0%, 100% { transform: translateY(0) scale(1) rotate(-4deg); }
+      50% { transform: translateY(-8px) scale(1.12) rotate(4deg); }
+    }
+
+    .building-art {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 165px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      filter: drop-shadow(0 10px 12px rgba(15, 39, 86, 0.26));
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+    .building-slot:hover .building-art {
+      transform: scale(1.05);
+    }
+
+    .building-slot.solved .building-art {
+      filter: drop-shadow(0 0 16px rgba(255, 200, 0, 0.85))
+              drop-shadow(0 10px 12px rgba(15, 39, 86, 0.25));
+    }
+
+    .building-art svg {
+      width: 100%;
+      height: 100%;
+      max-width: 160px;
+      overflow: visible;
+    }
+
+    /* 3D Тұғыр (Пьедестал) және Атауы */
+    .pedestal-label {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 8px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #1d3b8b 0%, #102359 100%);
+      border: 2px solid #75a7ff;
+      box-shadow: 0 5px 0 #091536;
+      text-align: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: clamp(0.82rem, 1.05vw, 1.02rem);
+      line-height: 1.22;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .building-slot.solved .pedestal-label {
+      background: linear-gradient(180deg, #18a94c 0%, #0d7331 100%);
+      border-color: #98f7b8;
+      box-shadow: 0 5px 0 #07471d;
+    }
+
+    .building-num {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(16, 36, 94, 0.82);
+      color: #ffdf5d;
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid rgba(255, 223, 93, 0.7);
+      z-index: 4;
+    }
+
+    .building-slot.solved .building-num {
+      background: #ffae00;
+      color: #1f1100;
+      border-color: #ffffff;
+    }
+
+    /* МОДАЛЬДЫҚ ТЕРЕЗЕЛЕР (ТАПСЫРМА, МҰҒАЛІМ ПАНЕЛІ, ФИНАЛ) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(8, 20, 56, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 760px;
+      background: var(--card-bg);
+      border-radius: 32px;
+      border: 5px solid #ffd23f;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.5),
+                  0 10px 0 #c98a00;
+      padding: clamp(20px, 3vw, 34px);
+      transform: scale(0.86) translateY(20px);
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.active .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 2px dashed rgba(22, 53, 128, 0.18);
+      margin-bottom: 20px;
+    }
+
+    .modal-building-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge-icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #2765ec, #153c9c);
+      color: #ffd954;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 0 #0c2361;
+      flex-shrink: 0;
+    }
+
+    .modal-title-group span {
+      display: inline-block;
+      background: #fff2bd;
+      color: #9e6000;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 3px 11px;
+      border-radius: 99px;
+      border: 1px solid #ffd24c;
+      margin-bottom: 4px;
+    }
+
+    .modal-title-group h2 {
+      font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+      color: #10255c;
+      font-weight: 900;
+    }
+
+    .close-modal-btn {
+      cursor: pointer;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: #f0f4ff;
+      color: #1c3678;
+      font-size: 1.5rem;
+      font-weight: 900;
+      border: 2px solid #c9d8ff;
+      box-shadow: 0 4px 0 #a3b9f0;
+      transition: transform 0.12s;
+    }
+
+    .close-modal-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #a3b9f0;
+    }
+
+    .question-box {
+      background: linear-gradient(180deg, #f3f8ff 0%, #e4efff 100%);
+      border: 3px solid #b8d4ff;
+      border-radius: 24px;
+      padding: clamp(18px, 2.5vw, 26px);
+      margin-bottom: 22px;
+      text-align: center;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.9);
+    }
+
+    .question-text {
+      font-size: clamp(1.25rem, 2.3vw, 1.8rem);
+      font-weight: 900;
+      color: #102459;
+      line-height: 1.35;
+    }
+
+    .answers-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .answer-btn {
+      cursor: pointer;
+      width: 100%;
+      min-height: 68px;
+      padding: 16px 22px;
+      border-radius: 20px;
+      border: 3px solid #9ec2ff;
+      background: linear-gradient(180deg, #ffffff 0%, #edf4ff 100%);
+      box-shadow: 0 6px 0 #79a4f5, 0 8px 18px rgba(17, 50, 122, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: inherit;
+      font-size: clamp(1.1rem, 1.8vw, 1.42rem);
+      font-weight: 800;
+      color: #142c6e;
+      text-align: left;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #4f8bff;
+      background: linear-gradient(180deg, #ffffff 0%, #e0edff 100%);
+    }
+
+    .answer-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #79a4f5;
+    }
+
+    .answer-letter {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #2d70f7, #1a49b8);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 #0e2a70;
+    }
+
+    /* Дұрыс жауап — жасыл түс */
+    .answer-btn.correct {
+      background: linear-gradient(180deg, #39e67b 0%, #16b350 100%);
+      border-color: #0e873a;
+      color: #ffffff;
+      box-shadow: 0 6px 0 #0b6e2e, 0 0 25px rgba(42, 224, 112, 0.65);
+      animation: popSuccess 0.45s ease;
+    }
+
+    .answer-btn.correct .answer-letter {
+      background: #ffffff;
+      color: #0e873a;
+      box-shadow: 0 3px 0 #0b6e2e;
+    }
+
+    /* Қате жауап — жұмсақ қызыл түс */
+    .answer-btn.wrong {
+      background: linear-gradient(180deg, #ff8787 0%, #e85252 100%);
+      border-color: #c23434;
+      color: #ffffff;
+      box-shadow: 0 6px 0 #992222;
+      animation: softShake 0.45s ease;
+    }
+
+    .answer-btn.wrong .answer-letter {
+      background: #ffffff;
+      color: #c23434;
+      box-shadow: 0 3px 0 #992222;
+    }
+
+    @keyframes popSuccess {
+      0% { transform: scale(0.96); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes softShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    /* Ашық сұрақ блогы (6-тапсырма) */
+    .open-question-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .open-prompt-note {
+      background: #fff9db;
+      border: 2px solid #ffd447;
+      border-radius: 18px;
+      padding: 14px 18px;
+      color: #6b4400;
+      font-weight: 700;
+      font-size: 1.02rem;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .open-textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      border: 3px solid #9ec2ff;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #132863;
+      background: #ffffff;
+      resize: vertical;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .open-textarea:focus {
+      outline: none;
+      border-color: #2c6ef2;
+      box-shadow: 0 0 0 4px rgba(44, 110, 242, 0.2);
+    }
+
+    .accept-teacher-btn {
+      width: 100%;
+      min-height: 64px;
+      font-size: 1.25rem;
+      border-radius: 20px;
+    }
+
+    /* Кері байланыс хабарламасы */
+    .feedback-banner {
+      min-height: 54px;
+      border-radius: 18px;
+      padding: 12px 18px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .feedback-banner.show-correct {
+      display: flex;
+      background: #d8fbe5;
+      border: 2px solid #25b85c;
+      color: #0b632b;
+    }
+
+    .feedback-banner.show-wrong {
+      display: flex;
+      background: #ffe3e3;
+      border: 2px solid #ea5454;
+      color: #8f1d1d;
+    }
+
+    /* МҰҒАЛІМ ПАНЕЛІ */
+    .teacher-section {
+      background: #f4f8ff;
+      border: 2px solid #c7dcff;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .teacher-section h3 {
+      font-size: 1.12rem;
+      color: #142f73;
+      margin-bottom: 10px;
+      font-weight: 900;
+    }
+
+    .teacher-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    .teacher-table th, .teacher-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #d7e5ff;
+    }
+
+    .teacher-table th {
+      background: #e2edff;
+      color: #122b6b;
+      font-weight: 800;
+    }
+
+    .teacher-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* МЕРЕКЕЛІК ФИНАЛ МОДАЛІ */
+    .finale-card {
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #fff9e3 100%);
+      border: 6px solid #ffc400;
+    }
+
+    .trophy-wrap {
+      width: 125px;
+      height: 125px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff6b3 0%, #ffd026 70%, #f09400 100%);
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 25px rgba(240, 148, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: starSpinBounce 2.4s infinite ease-in-out;
+    }
+
+    .finale-title {
+      font-size: clamp(1.55rem, 3vw, 2.3rem);
+      font-weight: 900;
+      color: #132b6b;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    .finale-subtitle {
+      font-size: clamp(1.05rem, 1.6vw, 1.28rem);
+      font-weight: 700;
+      color: #355094;
+      margin-bottom: 22px;
+    }
+
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .star-token {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #ffe566, #ff9900);
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 0 #b36200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+    }
+
+    /* Планшет және мобильді экрандарға бейімделу */
+    @media (max-width: 1120px) {
+      .buildings-grid {
+        grid-template-columns: repeat(3, 1fr);
+        align-items: stretch;
+        padding-top: 12px;
+      }
+      .building-slot {
+        min-height: 220px;
+      }
+      .building-art {
+        height: 125px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      html, body {
+        overflow-y: auto;
+      }
+      #app {
+        height: auto;
+        min-height: 100%;
+      }
+      .top-hud {
+        padding: 10px 12px;
+      }
+      .buildings-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .building-slot {
+        min-height: 200px;
+      }
+      .floating-marker {
+        width: 48px;
+        height: 48px;
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div id="app">
+    <!-- Артқы 3D Астана панорамасы, ашық аспан, күн сәулесі, Есіл өзені мен жасыл саябақтар -->
+    <div class="scene-bg" aria-hidden="true">
+      <div class="sun-wrap">
+        <div class="sun-rays"></div>
+        <div class="sun-core"></div>
+      </div>
+
+      <!-- Жылжымалы бұлттар -->
+      <svg class="cloud cloud-1" viewBox="0 0 200 80">
+        <path fill="#ffffff" d="M45,65 Q20,65 20,45 Q20,27 38,25 Q48,8 72,10 Q95,2 115,18 Q138,12 152,28 Q178,30 178,48 Q178,65 155,65 Z"/>
+      </svg>
+      <svg class="cloud cloud-2" viewBox="0 0 200 80">
+        <path fill="#ffffff" d="M40,65 Q18,65 18,46 Q18,28 36,26 Q48,10 74,14 Q98,6 116,22 Q144,18 158,34 Q176,36 176,50 Q176,65 152,65 Z"/>
+      </svg>
+      <svg class="cloud cloud-3" viewBox="0 0 200 80">
+        <path fill="#ffffff" d="M45,65 Q20,65 20,45 Q20,27 38,25 Q48,8 72,10 Q95,2 115,18 Q138,12 152,28 Q178,30 178,48 Q178,65 155,65 Z"/>
+      </svg>
+      <svg class="cloud cloud-4" viewBox="0 0 200 80">
+        <path fill="#ffffff" d="M40,65 Q18,65 18,46 Q18,28 36,26 Q48,10 74,14 Q98,6 116,22 Q144,18 158,34 Q176,36 176,50 Q176,65 152,65 Z"/>
+      </svg>
+
+      <!-- Астана сұлбасы, жасыл саябақтар және Есіл өзені -->
+      <svg class="panorama-svg" viewBox="0 0 1440 450" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="distantCity" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7ab8f5" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#4e94de" stop-opacity="0.8"/>
+          </linearGradient>
+          <linearGradient id="parkFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6ee27b"/>
+            <stop offset="100%" stop-color="#2ea853"/>
+          </linearGradient>
+          <linearGradient id="parkNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4cd463"/>
+            <stop offset="100%" stop-color="#19823b"/>
+          </linearGradient>
+          <linearGradient id="esilRiver" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#2396ff"/>
+            <stop offset="50%" stop-color="#61ccff"/>
+            <stop offset="100%" stop-color="#1b7fe6"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Алыстағы зәулім ғимараттар сұлбасы -->
+        <path fill="url(#distantCity)" d="M0,260 L50,260 L50,190 L95,190 L95,245 L130,245 L130,155 L175,135 L175,250 L230,250 L230,175 L285,175 L285,240 L345,240 L345,150 L395,150 L395,245 L460,245 L460,185 L515,185 L515,250 L585,250 L585,140 L635,115 L635,245 L710,245 L710,170 L765,170 L765,245 L830,245 L830,150 L885,150 L885,245 L950,245 L950,180 L1010,180 L1010,250 L1075,250 L1075,145 L1130,125 L1130,245 L1200,245 L1200,175 L1260,175 L1260,245 L1325,245 L1325,165 L1380,165 L1380,250 L1440,250 L1440,340 L0,340 Z"/>
+
+        <!-- Алыс жасыл белес -->
+        <path fill="url(#parkFar)" d="M0,275 Q240,225 480,265 T960,255 T1440,270 L1440,450 L0,450 Z"/>
+
+        <!-- Есіл өзені -->
+        <path fill="url(#esilRiver)" d="M0,320 Q360,285 720,325 T1440,310 L1440,375 Q1080,395 720,365 T0,370 Z"/>
+        <path fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="3" d="M80,342 Q340,318 650,344 T1340,335"/>
+
+        <!-- Алдыңғы жасыл саябақ пен ағаштар -->
+        <path fill="url(#parkNear)" d="M0,365 Q320,335 720,365 T1440,350 L1440,450 L0,450 Z"/>
+
+        <!-- Саябақ ағаштары -->
+        <g fill="#239c47" opacity="0.85">
+          <circle cx="85" cy="355" r="22"/>
+          <circle cx="115" cy="360" r="17"/>
+          <circle cx="380" cy="348" r="24"/>
+          <circle cx="412" cy="354" r="18"/>
+          <circle cx="745" cy="358" r="22"/>
+          <circle cx="1065" cy="352" r="25"/>
+          <circle cx="1098" cy="358" r="18"/>
+          <circle cx="1365" cy="346" r="22"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- ЖОҒАРҒЫ ПАНЕЛЬ -->
+    <header class="top-hud">
+      <div class="brand-block">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 64 64">
+            <circle cx="32" cy="16" r="10" fill="#fff3a1" stroke="#b56b00" stroke-width="2.5"/>
+            <path d="M22,56 L28,26 L36,26 L42,56 Z" fill="#ffffff" stroke="#b56b00" stroke-width="2.5"/>
+            <path d="M18,56 L46,56" stroke="#b56b00" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1>АСТАНАНЫҢ ҚҰПИЯ ҒИМАРАТТАРЫ</h1>
+          <p>3-сынып • Әдебиеттік оқу • Өткен сабақты қайталау</p>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <!-- Прогресс 0/6 -->
+        <div class="pill-badge progress-pill" title="Орындалған тапсырмалар">
+          <span>⭐</span>
+          <span id="progressText">0 / 6</span>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+          </div>
+        </div>
+
+        <!-- 4 минуттық қосып-өшіруге болатын таймер -->
+        <div class="pill-badge timer-pill" id="timerBadge">
+          <span>⏱️</span>
+          <span id="timerDisplay">04:00</span>
+          <button type="button" class="timer-toggle-btn" id="timerToggleBtn" title="Таймерді қосу немесе өшіру">
+            Қосулы
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <button type="button" class="btn-3d" id="soundToggleBtn" title="Дыбысты қосу немесе өшіру">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">Дыбыс</span>
+        </button>
+
+        <button type="button" class="btn-3d purple" id="teacherPanelBtn" title="Мұғалім панелін ашу">
+          <span>👩‍🏫</span>
+          <span>Мұғалім панелі</span>
+        </button>
+
+        <button type="button" class="btn-3d gold" id="restartGameBtn" title="Ойынды қайта бастау">
+          <span>🔄</span>
+          <span>Қайта бастау</span>
+        </button>
+
+        <button type="button" class="btn-3d green" id="fullscreenBtn" title="Толық экран режимі">
+          <span>⛶</span>
+          <span id="fullscreenLabel">Толық экран</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- НЕГІЗГІ ОЙЫН САХНАСЫ: 6 ҒИМАРАТ -->
+    <main class="city-stage">
+      <div class="instruction-banner">
+        <span>✨</span>
+        <span>Сұрақ белгісі бар ғимаратты таңдап, сұраққа жауап бер де, алтын жұлдызды жина!</span>
+      </div>
+
+      <div class="buildings-grid" id="buildingsGrid">
+        <!-- JS арқылы 6 ғимарат рендерленеді -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ТАПСЫРМА МОДАЛЬДЫҚ ТЕРЕЗЕСІ -->
+  <div class="modal-backdrop" id="questionModal" role="dialog" aria-modal="true" aria-labelledby="modalBuildingName">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-building-badge">
+          <div class="badge-icon-box" id="modalBuildingNumber">1</div>
+          <div class="modal-title-group">
+            <span id="modalTaskTag">1-тапсырма</span>
+            <h2 id="modalBuildingName">Бәйтерек</h2>
+          </div>
+        </div>
+        <button type="button" class="close-modal-btn" id="closeQuestionModalBtn" title="Жабу">✕</button>
+      </div>
+
+      <div class="question-box">
+        <p class="question-text" id="modalQuestionText"></p>
+      </div>
+
+      <!-- Тест жауаптары (1-5 сұрақтар) -->
+      <div class="answers-grid" id="modalAnswersContainer"></div>
+
+      <!-- Ашық сұрақ (6-сұрақ) -->
+      <div class="open-question-wrap" id="modalOpenContainer" style="display: none;">
+        <div class="open-prompt-note">
+          <span style="font-size: 1.6rem;">🎙️</span>
+          <span>Оқушы өзі тұратын өлкенің көрікті жерлерін ауызша айтып береді (немесе төменге жазады). Мұғалім жауапты тыңдап, <strong>«Қабылдау»</strong> батырмасын басады.</span>
+        </div>
+        <textarea class="open-textarea" id="openAnswerInput" placeholder="Қаласаңыз, көрікті жерлердің атауын осы жерге жазуға болады..."></textarea>
+        <button type="button" class="btn-3d green accept-teacher-btn" id="acceptOpenAnswerBtn">
+          ✅ Қабылдау (Тапсырманы аяқтау)
+        </button>
+      </div>
+
+      <!-- Кері байланыс жолағы -->
+      <div class="feedback-banner" id="modalFeedback">
+        <span id="feedbackMessage"></span>
+        <button type="button" class="btn-3d gold" id="continueAfterCorrectBtn" style="display: none; min-height: 42px; padding: 8px 18px;">
+          Алға! ⭐
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МҰҒАЛІМ ПАНЕЛІ МОДАЛІ -->
+  <div class="modal-backdrop" id="teacherModal" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-building-badge">
+          <div class="badge-icon-box" style="background: linear-gradient(145deg, #8c4bff, #571ec2);">👩‍🏫</div>
+          <div class="modal-title-group">
+            <span>Әдістемелік көмекші</span>
+            <h2 id="teacherModalTitle">Мұғалім панелі</h2>
+          </div>
+        </div>
+        <button type="button" class="close-modal-btn" id="closeTeacherModalBtn" title="Жабу">✕</button>
+      </div>
+
+      <div class="teacher-section">
+        <h3>📋 Сұрақтар мен дұрыс жауаптар кестесі</h3>
+        <div style="overflow-x: auto;">
+          <table class="teacher-table">
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Ғимарат</th>
+                <th>Сұрақ</th>
+                <th>Дұрыс жауап</th>
+                <th>Күйі</th>
+              </tr>
+            </thead>
+            <tbody id="teacherTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="teacher-section">
+        <h3>⚙️ Сабақты жедел басқару</h3>
+        <div class="teacher-actions">
+          <button type="button" class="btn-3d" id="teacherResetTimerBtn">⏱️ Таймерді 04:00-ге қайтару</button>
+          <button type="button" class="btn-3d green" id="teacherUnlockAllBtn">⭐ Барлық құпияны ашу (Финалды көрсету)</button>
+          <button type="button" class="btn-3d gold" id="teacherRestartBtn">🔄 Ойынды басынан бастау</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МЕРЕКЕЛІК ФИНАЛ МОДАЛІ -->
+  <div class="modal-backdrop" id="finaleModal" role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
+    <div class="modal-card finale-card">
+      <div class="trophy-wrap" aria-hidden="true">
+        <svg width="78" height="78" viewBox="0 0 64 64">
+          <path fill="#ffffff" stroke="#b86b00" stroke-width="2.5" d="M32,6 L39.5,21.5 L56.5,24 L44,36 L47,53 L32,45 L17,53 L20,36 L7.5,24 L24.5,21.5 Z"/>
+        </svg>
+      </div>
+
+      <h2 class="finale-title" id="finaleTitle">Жарайсыңдар! Астананың барлық құпиясын аштыңдар!</h2>
+      <p class="finale-subtitle">Сендер елордамыз Астананың тарихы мен сәулетті ғимараттары туралы барлық 6 тапсырманы өте тамаша орындадыңдар!</p>
+
+      <div class="stars-row" aria-hidden="true">
+        <div class="star-token">⭐</div>
+        <div class="star-token">⭐</div>
+        <div class="star-token">⭐</div>
+        <div class="star-token">⭐</div>
+        <div class="star-token">⭐</div>
+        <div class="star-token">⭐</div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+        <button type="button" class="btn-3d gold" id="finalePlayAgainBtn" style="font-size: 1.15rem; padding: 14px 28px;">
+          🔄 Қайта ойнау
+        </button>
+        <button type="button" class="btn-3d" id="finaleCloseBtn" style="font-size: 1.15rem; padding: 14px 24px;">
+          🏙️ Қаланы тамашалау
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ДЕРЕКТЕР МОДЕЛІ: 6 ҒИМАРАТ, 3D SVG ИЛЛЮСТРАЦИЯЛАРЫ ЖӘНЕ СҰРАҚТАР
+    // =========================================================================
+    const BUILDINGS_DATA = [
+      {
+        id: 1,
+        name: "Бәйтерек",
+        question: "Ақмола қаласы қай жылы Астана атанды?",
+        type: "choice",
+        options: ["1997 жыл", "1998 жыл", "2000 жыл"],
+        correctAnswer: "1998 жыл",
+        svg: `
+          <svg viewBox="0 0 160 200">
+            <defs>
+              <radialGradient id="baiterekSphere" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#fff8bf"/>
+                <stop offset="45%" stop-color="#ffd02b"/>
+                <stop offset="100%" stop-color="#cc7a00"/>
+              </radialGradient>
+              <linearGradient id="baiterekTower" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#d9ecff"/>
+                <stop offset="50%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#9ec3eb"/>
+              </linearGradient>
+            </defs>
+            <!-- Негізгі тұғыры -->
+            <path d="M35,190 L48,162 L112,162 L125,190 Z" fill="#2952a3" stroke="#ffffff" stroke-width="2"/>
+            <!-- Діңгегі -->
+            <path d="M58,162 C68,125 70,95 62,60 L98,60 C90,95 92,125 102,162 Z" fill="url(#baiterekTower)" stroke="#5b8bd9" stroke-width="2"/>
+            <!-- Алтын шар -->
+            <circle cx="80" cy="48" r="28" fill="url(#baiterekSphere)" stroke="#fff4a3" stroke-width="2.5"/>
+            <!-- Бұтақтар торы -->
+            <path d="M46,56 Q72,95 58,162 M114,56 Q88,95 102,162 M54,48 Q80,98 80,162 M106,48 Q80,98 80,162 M65,42 L95,162 M95,42 L65,162" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <path d="M46,56 Q80,74 114,56 M55,78 Q80,92 105,78" stroke="#ffd84d" stroke-width="2.5" fill="none"/>
+          </svg>
+        `
+      },
+      {
+        id: 2,
+        name: "Хан Шатыр",
+        question: "1998 жылға дейін Астана қаласы қалай аталды?",
+        type: "choice",
+        options: ["Ақмола", "Алматы", "Ақтау"],
+        correctAnswer: "Ақмола",
+        svg: `
+          <svg viewBox="0 0 160 200">
+            <defs>
+              <linearGradient id="shatyrCanopy" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e3f6ff" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#89cffd" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#2b80d9" stop-opacity="0.92"/>
+              </linearGradient>
+            </defs>
+            <!-- Төменгі тұғыры -->
+            <ellipse cx="80" cy="182" rx="68" ry="12" fill="#1b4394" stroke="#9ec5ff" stroke-width="2"/>
+            <!-- Шатыр күмбезі (қиғаш сұлбасы) -->
+            <path d="M14,180 Q62,128 88,28 Q106,125 146,180 Z" fill="url(#shatyrCanopy)" stroke="#ffffff" stroke-width="2.5"/>
+            <!-- Тор сызықтары -->
+            <path d="M88,28 L35,180 M88,28 L60,180 M88,28 L85,180 M88,28 L112,180 M88,28 L132,180" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.8" fill="none"/>
+            <path d="M48,132 Q84,145 122,132 M32,156 Q82,170 135,156" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.8" fill="none"/>
+            <!-- Алтын сүмбі (шпиль) -->
+            <line x1="88" y1="14" x2="88" y2="34" stroke="#ffbf00" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="88" cy="14" r="5" fill="#ffe156"/>
+          </svg>
+        `
+      },
+      {
+        id: 3,
+        name: "Ақорда",
+        question: "«Бәйтеректің» шолу алаңы неше метр биіктікте орналасқан?",
+        type: "choice",
+        options: ["97 метр", "50 метр", "200 метр"],
+        correctAnswer: "97 метр",
+        svg: `
+          <svg viewBox="0 0 160 200">
+            <defs>
+              <linearGradient id="akordaDome" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#6ee0ff"/>
+                <stop offset="50%" stop-color="#1ca3ec"/>
+                <stop offset="100%" stop-color="#0b5fb0"/>
+              </linearGradient>
+              <linearGradient id="akordaWall" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#eef5ff"/>
+                <stop offset="50%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#cfdFF5"/>
+              </linearGradient>
+            </defs>
+            <!-- Алтын шпиль -->
+            <path d="M80,16 L83,52 L77,52 Z" fill="#ffbf00"/>
+            <circle cx="80" cy="15" r="4.5" fill="#ffe45e"/>
+            <!-- Көгілдір күмбез -->
+            <path d="M50,92 C50,55 110,55 110,92 Z" fill="url(#akordaDome)" stroke="#ffd24c" stroke-width="2.5"/>
+            <rect x="46" y="90" width="68" height="10" rx="3" fill="#ffe799" stroke="#d49800" stroke-width="1.5"/>
+            <!-- Негізгі ақ сарай қасбеті -->
+            <rect x="20" y="100" width="120" height="84" rx="4" fill="url(#akordaWall)" stroke="#88aee0" stroke-width="2"/>
+            <!-- Алтын жиек пен бағандар -->
+            <rect x="18" y="100" width="124" height="8" fill="#ffd24c"/>
+            <g fill="#5789cf">
+              <rect x="30" y="116" width="10" height="54" rx="2"/>
+              <rect x="48" y="116" width="10" height="54" rx="2"/>
+              <rect x="66" y="116" width="10" height="54" rx="2"/>
+              <rect x="84" y="116" width="10" height="54" rx="2"/>
+              <rect x="102" y="116" width="10" height="54" rx="2"/>
+              <rect x="120" y="116" width="10" height="54" rx="2"/>
+            </g>
+            <rect x="12" y="182" width="136" height="10" rx="4" fill="#264c9e"/>
+          </svg>
+        `
+      },
+      {
+        id: 4,
+        name: "Бейбітшілік және келісім сарайы",
+        question: "Астана қай өзеннің жағасында орналасқан?",
+        type: "choice",
+        options: ["Ертіс", "Есіл", "Жайық"],
+        correctAnswer: "Есіл",
+        svg: `
+          <svg viewBox="0 0 160 200">
+            <defs>
+              <linearGradient id="pyrLeft" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f5f9ff"/>
+                <stop offset="100%" stop-color="#adc8eb"/>
+              </linearGradient>
+              <linearGradient id="pyrRight" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c4daf5"/>
+                <stop offset="100%" stop-color="#6e96cc"/>
+              </linearGradient>
+              <linearGradient id="pyrTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff49c"/>
+                <stop offset="55%" stop-color="#66d9ff"/>
+                <stop offset="100%" stop-color="#1f8ce0"/>
+              </linearGradient>
+            </defs>
+            <!-- Пирамиданың сол және оң қырлары -->
+            <polygon points="80,32 16,182 84,188" fill="url(#pyrLeft)" stroke="#ffffff" stroke-width="2"/>
+            <polygon points="80,32 144,182 84,188" fill="url(#pyrRight)" stroke="#ffffff" stroke-width="2"/>
+            <!-- Жоғарғы витражды шыңы -->
+            <polygon points="80,32 58,84 82,88" fill="url(#pyrTop)" stroke="#ffe066" stroke-width="1.8"/>
+            <polygon points="80,32 103,84 82,88" fill="#1877c9" stroke="#ffe066" stroke-width="1.8"/>
+            <!-- Геометриялық ромб торлары -->
+            <path d="M48,108 L83,113 L115,108 M33,144 L83,150 L129,144" stroke="#ffffff" stroke-width="2" fill="none"/>
+            <path d="M58,84 L33,144 M103,84 L129,144 M70,86 L55,184 M93,86 L108,184" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.5" fill="none"/>
+          </svg>
+        `
+      },
+      {
+        id: 5,
+        name: "Астана Опера",
+        question: "Қазақстанның астанасын ата.",
+        type: "choice",
+        options: ["Алматы", "Астана", "Шымкент"],
+        correctAnswer: "Астана",
+        svg: `
+          <svg viewBox="0 0 160 200">
+            <defs>
+              <linearGradient id="operaWall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff8eb"/>
+                <stop offset="100%" stop-color="#e8d2b0"/>
+              </linearGradient>
+            </defs>
+            <!-- Алтын квадрига мүсіні мен фронтон -->
+            <circle cx="80" cy="48" r="10" fill="#ffbf00" stroke="#fff3a6" stroke-width="2"/>
+            <path d="M66,56 L94,56 L90,46 L70,46 Z" fill="#e69500"/>
+            <!-- Үшбұрышты классикалық фронтон -->
+            <polygon points="80,58 18,96 142,96" fill="#f7e4c4" stroke="#c99b53" stroke-width="2.5"/>
+            <polygon points="80,66 34,92 126,92" fill="#d9b277"/>
+            <!-- Бағанды сарай корпусы -->
+            <rect x="20" y="96" width="120" height="84" fill="url(#operaWall)" stroke="#c79e5d" stroke-width="2"/>
+            <!-- Классикалық колонналар -->
+            <g fill="#ffffff" stroke="#cfa86b" stroke-width="1.5">
+              <rect x="28" y="102" width="11" height="72" rx="2"/>
+              <rect x="47" y="102" width="11" height="72" rx="2"/>
+              <rect x="66" y="102" width="11" height="72" rx="2"/>
+              <rect x="85" y="102" width="11" height="72" rx="2"/>
+              <rect x="104" y="102" width="11" height="72" rx="2"/>
+              <rect x="122" y="102" width="11" height="72" rx="2"/>
+            </g>
+            <!-- Баспалдақ тұғыры -->
+            <rect x="12" y="178" width="136" height="12" rx="4" fill="#a87c38"/>
+          </svg>
+        `
+      },
+      {
+        id: 6,
+        name: "Ұлттық музей",
+        question: "Өзің тұратын өлкенің көрікті жерлерін ата.",
+        type: "open",
+        options: [],
+        correctAnswer: "Мұғалімнің қабылдауымен (ашық сұрақ)",
+        svg: `
+          <svg viewBox="0 0 160 200">
+            <defs>
+              <linearGradient id="museumWing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="65%" stop-color="#d8e9ff"/>
+                <stop offset="100%" stop-color="#9abdf0"/>
+              </linearGradient>
+              <linearGradient id="museumGlass" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#5cd6ff"/>
+                <stop offset="100%" stop-color="#1768cc"/>
+              </linearGradient>
+            </defs>
+            <!-- Заманауи геометриялық қанаттары -->
+            <polygon points="14,182 26,88 96,62 96,182" fill="url(#museumWing)" stroke="#6c9ce6" stroke-width="2.2"/>
+            <polygon points="86,182 86,78 148,104 142,182" fill="url(#museumGlass)" stroke="#ffffff" stroke-width="2.2"/>
+            <!-- Витражды көк әйнек жолақтар -->
+            <polygon points="34,104 84,84 84,132 30,145" fill="url(#museumGlass)"/>
+            <!-- Ұлттық алтын ою өрнегі -->
+            <circle cx="62" cy="158" r="11" fill="#ffc400" stroke="#ffffff" stroke-width="2"/>
+            <path d="M98,112 L134,126 M98,136 L134,148 M98,160 L132,168" stroke="#ffe066" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="10" y="180" width="140" height="10" rx="4" fill="#1e4599"/>
+          </svg>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // 2. ОЙЫН КҮЙІ (STATE)
+    // =========================================================================
+    const state = {
+      solvedIds: new Set(),
+      activeBuildingId: null,
+      soundEnabled: true,
+      timerEnabled: true,
+      timerSeconds: 240, // 4 минут = 240 секунд
+      timerInterval: null,
+      finaleShown: false
+    };
+
+    // =========================================================================
+    // 3. СИНТЕЗДЕЛГЕН WEB AUDIO API ДЫБЫСТАРЫ (Интернетсіз толық жұмыс істейді)
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playClickSound() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(680, ctx.currentTime + 0.07);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.08);
+      } catch (e) {}
+    }
+
+    // Дұрыс жауапқа қысқа жағымды дыбыс
+    function playSuccessChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const startTime = ctx.currentTime + idx * 0.085;
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.22, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.29);
+        });
+      } catch (e) {}
+    }
+
+    // Қате жауапқа жұмсақ дыбыс
+    function playSoftWrongSound() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const notes = [330, 277.18];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const startTime = ctx.currentTime + idx * 0.13;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.16, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.23);
+        });
+      } catch (e) {}
+    }
+
+    // Мерекелік финал фанфары
+    function playFinaleFanfare() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const melody = [
+          { f: 523.25, t: 0, d: 0.14 },
+          { f: 659.25, t: 0.14, d: 0.14 },
+          { f: 783.99, t: 0.28, d: 0.14 },
+          { f: 1046.5, t: 0.42, d: 0.32 },
+          { f: 783.99, t: 0.76, d: 0.14 },
+          { f: 1046.5, t: 0.92, d: 0.55 }
+        ];
+        melody.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const st = ctx.currentTime + n.t;
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(n.f, st);
+          gain.gain.setValueAtTime(0.24, st);
+          gain.gain.exponentialRampToValueAtTime(0.001, st + n.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(st);
+          osc.stop(st + n.d + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. КОНФЕТТИ АНИМАЦИЯСЫ (Ішкі Canvas жүйесі)
+    // =========================================================================
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function launchConfetti(count = 95) {
+      const colors = ["#ffd000", "#29e073", "#3898ff", "#ff5e7e", "#a960ff", "#fff176"];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.35,
+          vx: (Math.random() - 0.5) * 16,
+          vy: -Math.random() * 14 - 4,
+          size: 8 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 12,
+          gravity: 0.34 + Math.random() * 0.15,
+          alpha: 1
+        });
+      }
+      if (!confettiAnimId) {
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rotation += p.vr;
+        if (p.y > confettiCanvas.height * 0.85) {
+          p.alpha -= 0.025;
+        }
+        confettiCtx.save();
+        confettiCtx.globalAlpha = Math.max(0, p.alpha);
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        confettiCtx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(
+        (p) => p.alpha > 0 && p.y < confettiCanvas.height + 40
+      );
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiAnimId = null;
+      }
+    }
+
+    // =========================================================================
+    // 5. ҒИМАРАТТАРДЫ ЖӘНЕ ПРОГРЕСТІ РЕНДЕРЛЕУ
+    // =========================================================================
+    const buildingsGridEl = document.getElementById("buildingsGrid");
+    const progressTextEl = document.getElementById("progressText");
+    const progressBarFillEl = document.getElementById("progressBarFill");
+
+    function renderBuildings() {
+      buildingsGridEl.innerHTML = "";
+      BUILDINGS_DATA.forEach((b) => {
+        const isSolved = state.solvedIds.has(b.id);
+        const slot = document.createElement("div");
+        slot.className = "building-slot" + (isSolved ? " solved" : "");
+        slot.setAttribute("role", "button");
+        slot.setAttribute("tabindex", "0");
+        slot.setAttribute("aria-label", `${b.id}. ${b.name} — ${isSolved ? "Ашылды" : "Тапсырманы ашу"}`);
+
+        slot.innerHTML = `
+          <div class="building-num">${b.id}</div>
+          <div class="building-aura"></div>
+          <div class="floating-marker" aria-hidden="true">${isSolved ? "⭐" : "?"}</div>
+          <div class="building-art">${b.svg}</div>
+          <div class="pedestal-label">
+            <span>${b.name}</span>
+          </div>
+        `;
+
+        slot.addEventListener("click", () => {
+          playClickSound();
+          openBuildingQuestion(b.id);
+        });
+
+        slot.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            playClickSound();
+            openBuildingQuestion(b.id);
+          }
+        });
+
+        buildingsGridEl.appendChild(slot);
+      });
+
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const count = state.solvedIds.size;
+      const total = BUILDINGS_DATA.length;
+      progressTextEl.textContent = `${count} / ${total}`;
+      const pct = Math.round((count / total) * 100);
+      progressBarFillEl.style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 6. ТАПСЫРМА ТЕРЕЗЕСІНІҢ МЕХАНИКАСЫ
+    // =========================================================================
+    const questionModal = document.getElementById("questionModal");
+    const modalBuildingNumber = document.getElementById("modalBuildingNumber");
+    const modalTaskTag = document.getElementById("modalTaskTag");
+    const modalBuildingName = document.getElementById("modalBuildingName");
+    const modalQuestionText = document.getElementById("modalQuestionText");
+    const modalAnswersContainer = document.getElementById("modalAnswersContainer");
+    const modalOpenContainer = document.getElementById("modalOpenContainer");
+    const openAnswerInput = document.getElementById("openAnswerInput");
+    const modalFeedback = document.getElementById("modalFeedback");
+    const feedbackMessage = document.getElementById("feedbackMessage");
+    const continueAfterCorrectBtn = document.getElementById("continueAfterCorrectBtn");
+
+    function openBuildingQuestion(buildingId) {
+      const building = BUILDINGS_DATA.find((item) => item.id === buildingId);
+      if (!building) return;
+
+      state.activeBuildingId = buildingId;
+      const alreadySolved = state.solvedIds.has(buildingId);
+
+      modalBuildingNumber.textContent = building.id;
+      modalTaskTag.textContent = `${building.id}-тапсырма`;
+      modalBuildingName.textContent = building.name;
+      modalQuestionText.textContent = building.question;
+
+      // Кері байланыс жолағын тазалау
+      modalFeedback.className = "feedback-banner";
+      feedbackMessage.textContent = "";
+      continueAfterCorrectBtn.style.display = "none";
+
+      if (building.type === "choice") {
+        modalAnswersContainer.style.display = "grid";
+        modalOpenContainer.style.display = "none";
+        modalAnswersContainer.innerHTML = "";
+
+        const letters = ["А", "Ә", "Б"];
+        building.options.forEach((optionText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "answer-btn";
+          if (alreadySolved && optionText === building.correctAnswer) {
+            btn.classList.add("correct");
+          }
+          btn.innerHTML = `
+            <span class="answer-letter">${letters[idx] || idx + 1}</span>
+            <span>${optionText}</span>
+          `;
+
+          btn.addEventListener("click", () => handleChoiceAnswer(building, optionText, btn));
+          modalAnswersContainer.appendChild(btn);
+        });
+
+        if (alreadySolved) {
+          modalFeedback.className = "feedback-banner show-correct";
+          feedbackMessage.textContent = "⭐ Тамаша! Бұл ғимараттың құпиясы ашылған!";
+          continueAfterCorrectBtn.style.display = "inline-flex";
+        }
+      } else {
+        // 6-тапсырма: Ашық сұрақ
+        modalAnswersContainer.style.display = "none";
+        modalOpenContainer.style.display = "flex";
+        if (!alreadySolved) {
+          openAnswerInput.value = "";
+        }
+        if (alreadySolved) {
+          modalFeedback.className = "feedback-banner show-correct";
+          feedbackMessage.textContent = "⭐ Мұғалім жауапты қабылдады! Алтын жұлдыз алынды!";
+          continueAfterCorrectBtn.style.display = "inline-flex";
+        }
+      }
+
+      questionModal.classList.add("active");
+    }
+
+    function handleChoiceAnswer(building, selectedOption, buttonEl) {
+      if (selectedOption === building.correctAnswer) {
+        // Дұрыс жауап — жасыл түспен белгілеу
+        const allButtons = modalAnswersContainer.querySelectorAll(".answer-btn");
+        allButtons.forEach((b) => {
+          b.disabled = true;
+        });
+        buttonEl.classList.remove("wrong");
+        buttonEl.classList.add("correct");
+
+        modalFeedback.className = "feedback-banner show-correct";
+        feedbackMessage.textContent = "🎉 Жарайсың! Жауабың өте дұрыс! Алтын жұлдыз сенікі!";
+        continueAfterCorrectBtn.style.display = "inline-flex";
+
+        markBuildingSolved(building.id);
+      } else {
+        // Қате жауап — жұмсақ қызыл түспен белгілеу және қайта жауап беруге мүмкіндік қалдыру
+        buttonEl.classList.add("wrong");
+        playSoftWrongSound();
+        modalFeedback.className = "feedback-banner show-wrong";
+        feedbackMessage.textContent = "💡 Ойланып көрші! Басқа нұсқаны қайта таңдап көр.";
+      }
+    }
+
+    // 6-сұрақтағы «Қабылдау» батырмасы
+    document.getElementById("acceptOpenAnswerBtn").addEventListener("click", () => {
+      if (!state.activeBuildingId) return;
+      modalFeedback.className = "feedback-banner show-correct";
+      feedbackMessage.textContent = "🎉 Тамаша әңгіме! Мұғалім жауапты қабылдады!";
+      continueAfterCorrectBtn.style.display = "inline-flex";
+      markBuildingSolved(state.activeBuildingId);
+    });
+
+    function markBuildingSolved(buildingId) {
+      state.solvedIds.add(buildingId);
+      playSuccessChime();
+      launchConfetti(85);
+      renderBuildings();
+
+      // Барлық 6 тапсырма орындалса, мерекелік финалды көрсету
+      if (state.solvedIds.size === BUILDINGS_DATA.length && !state.finaleShown) {
+        state.finaleShown = true;
+        setTimeout(() => {
+          closeQuestionModal();
+          showFinaleModal();
+        }, 1250);
+      }
+    }
+
+    function closeQuestionModal() {
+      questionModal.classList.remove("active");
+      state.activeBuildingId = null;
+    }
+
+    document.getElementById("closeQuestionModalBtn").addEventListener("click", () => {
+      playClickSound();
+      closeQuestionModal();
+    });
+
+    continueAfterCorrectBtn.addEventListener("click", () => {
+      playClickSound();
+      closeQuestionModal();
+      if (state.solvedIds.size === BUILDINGS_DATA.length) {
+        showFinaleModal();
+      }
+    });
+
+    // =========================================================================
+    // 7. 4 МИНУТТЫҚ ҚОСЫП-ӨШІРУГЕ БОЛАТЫН ТАЙМЕР
+    // =========================================================================
+    const timerBadgeEl = document.getElementById("timerBadge");
+    const timerDisplayEl = document.getElementById("timerDisplay");
+    const timerToggleBtn = document.getElementById("timerToggleBtn");
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      timerDisplayEl.textContent = formatTime(state.timerSeconds);
+      if (!state.timerEnabled) {
+        timerBadgeEl.classList.add("off");
+        timerBadgeEl.classList.remove("warning");
+        timerToggleBtn.textContent = "Өшірулі";
+      } else {
+        timerBadgeEl.classList.remove("off");
+        timerToggleBtn.textContent = "Қосулы";
+        if (state.timerSeconds <= 30 && state.timerSeconds > 0) {
+          timerBadgeEl.classList.add("warning");
+        } else {
+          timerBadgeEl.classList.remove("warning");
+        }
+      }
+    }
+
+    function startTimerLoop() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+      }
+      state.timerInterval = setInterval(() => {
+        if (!state.timerEnabled) return;
+        if (state.solvedIds.size === BUILDINGS_DATA.length) return;
+        if (state.timerSeconds > 0) {
+          state.timerSeconds--;
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    timerToggleBtn.addEventListener("click", () => {
+      playClickSound();
+      state.timerEnabled = !state.timerEnabled;
+      updateTimerUI();
+    });
+
+    // =========================================================================
+    // 8. БАСҚАРУ БАТЫРМАЛАРЫ: ДЫБЫС, ТОЛЫҚ ЭКРАН, ҚАЙТА БАСТАУ, МҰҒАЛІМ ПАНЕЛІ
+    // =========================================================================
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const soundIconEl = document.getElementById("soundIcon");
+    const soundLabelEl = document.getElementById("soundLabel");
+
+    soundToggleBtn.addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundIconEl.textContent = state.soundEnabled ? "🔊" : "🔇";
+      soundLabelEl.textContent = state.soundEnabled ? "Дыбыс" : "Үнсіз";
+      if (state.soundEnabled) {
+        playClickSound();
+      }
+    });
+
+    // Толық экран режимі
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const fullscreenLabel = document.getElementById("fullscreenLabel");
+
+    fullscreenBtn.addEventListener("click", () => {
+      playClickSound();
+      if (!document.fullscreenElement) {
+        const docEl = document.documentElement;
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenLabel.textContent = document.fullscreenElement ? "Кішірейту" : "Толық экран";
+    });
+
+    // Ойынды қайта бастау функциясы
+    function restartGame() {
+      state.solvedIds.clear();
+      state.activeBuildingId = null;
+      state.timerSeconds = 240;
+      state.finaleShown = false;
+      closeQuestionModal();
+      teacherModal.classList.remove("active");
+      finaleModal.classList.remove("active");
+      updateTimerUI();
+      renderBuildings();
+    }
+
+    document.getElementById("restartGameBtn").addEventListener("click", () => {
+      playClickSound();
+      restartGame();
+    });
+
+    // Мұғалім панелі
+    const teacherModal = document.getElementById("teacherModal");
+    const teacherTableBody = document.getElementById("teacherTableBody");
+
+    function renderTeacherTable() {
+      teacherTableBody.innerHTML = "";
+      BUILDINGS_DATA.forEach((b) => {
+        const isSolved = state.solvedIds.has(b.id);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${b.id}</strong></td>
+          <td><strong>${b.name}</strong></td>
+          <td>${b.question}</td>
+          <td><span style="color:#0d7a35; font-weight:800;">${b.correctAnswer}</span></td>
+          <td>${isSolved ? "✅ Орындалды" : "⏳ Күтілуде"}</td>
+        `;
+        teacherTableBody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("teacherPanelBtn").addEventListener("click", () => {
+      playClickSound();
+      renderTeacherTable();
+      teacherModal.classList.add("active");
+    });
+
+    document.getElementById("closeTeacherModalBtn").addEventListener("click", () => {
+      playClickSound();
+      teacherModal.classList.remove("active");
+    });
+
+    document.getElementById("teacherResetTimerBtn").addEventListener("click", () => {
+      playClickSound();
+      state.timerSeconds = 240;
+      state.timerEnabled = true;
+      updateTimerUI();
+    });
+
+    document.getElementById("teacherUnlockAllBtn").addEventListener("click", () => {
+      playClickSound();
+      BUILDINGS_DATA.forEach((b) => state.solvedIds.add(b.id));
+      renderBuildings();
+      renderTeacherTable();
+      teacherModal.classList.remove("active");
+      showFinaleModal();
+    });
+
+    document.getElementById("teacherRestartBtn").addEventListener("click", () => {
+      playClickSound();
+      restartGame();
+    });
+
+    // Мерекелік финал терезесі
+    const finaleModal = document.getElementById("finaleModal");
+
+    function showFinaleModal() {
+      finaleModal.classList.add("active");
+      playFinaleFanfare();
+      launchConfetti(160);
+    }
+
+    document.getElementById("finalePlayAgainBtn").addEventListener("click", () => {
+      playClickSound();
+      restartGame();
+    });
+
+    document.getElementById("finaleCloseBtn").addEventListener("click", () => {
+      playClickSound();
+      finaleModal.classList.remove("active");
+    });
+
+    // Фонды басқанда модальды жабу
+    [questionModal, teacherModal, finaleModal].forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) {
+          playClickSound();
+          backdrop.classList.remove("active");
+        }
+      });
+    });
+
+    // =========================================================================
+    // 9. ОЙЫНДЫ ІСКЕ ҚОСУ
+    // =========================================================================
+    window.addEventListener("load", () => {
+      renderBuildings();
+      updateTimerUI();
+      startTimerLoop();
+    });
+  </script>
+</body>
+</html>
